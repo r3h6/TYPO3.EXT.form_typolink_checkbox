@@ -32,7 +32,9 @@ class SubstituteLinkViewHelperTest extends UnitTestCase
         $element->setProperty('link', 't3://page?uid=1');
 
         $arguments = ['element' => $element];
-        $renderChildrenClosure = function () use ($template) { return $template; };
+        $renderChildrenClosure = function () use ($template) {
+            return $template;
+        };
         $renderingContext = $this->createMock(RenderingContextInterface::class);
         $result = SubstituteLinkViewHelper::renderStatic($arguments, $renderChildrenClosure, $renderingContext);
 
@@ -56,7 +58,9 @@ class SubstituteLinkViewHelperTest extends UnitTestCase
         $element->setProperty('link', 't3://page?uid=1');
 
         $arguments = ['element' => $element];
-        $renderChildrenClosure = function () use ($template) { return $template; };
+        $renderChildrenClosure = function () use ($template) {
+            return $template;
+        };
         $renderingContext = $this->createMock(RenderingContextInterface::class);
         $result = SubstituteLinkViewHelper::renderStatic($arguments, $renderChildrenClosure, $renderingContext);
 
