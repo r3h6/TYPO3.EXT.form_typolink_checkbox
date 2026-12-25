@@ -1,4 +1,13 @@
+/vendor/
 /.Build/
+/.php_cs.cache
 /.php-cs-fixer.cache
 /composer.lock
 /var/
+/.php-cs-fixer.cache
+/config
+.ddev/**/*adminer*
+.ddev/**/*phpmyadmin*
+.ddev/**/*assistant-claude*
+.ddev/**/*gitleaks*
+/node_modules/
