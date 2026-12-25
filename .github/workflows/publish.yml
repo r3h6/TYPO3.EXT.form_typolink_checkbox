@@ -1,47 +1,33 @@
+# Based on https://docs.typo3.org/other/typo3/tailor/main/en-us/Index.html#github-actions-workflow
 name: publish
 
 on:
   push:
     tags:
-      - "**"
+      - '*'
 
 jobs:
   publish:
     name: Publish new version to TER
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     env:
       TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Check tag
         run: |
-          if ! [[ ${{ github.ref }} =~ ^refs/tags/[0-9]{1,3}.[0-9]{1,3}.[0-9]{1,3}$ ]]; then
+          if ! [[ "$GITHUB_REF_NAME" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not a valid version."
             exit 1
-          fi
-
-      - name: Get version
-        id: get-version
-        run: echo ::set-output name=version::${GITHUB_REF/refs\/tags\//}
-
-      - name: Get comment
-        id: get-comment
-        run: |
-          readonly local comment=$(git tag -n10 -l ${{ steps.get-version.outputs.version }} | sed "s/^[0-9.]*[ ]*//g")
-
-          if [[ -z "${comment// }" ]]; then
-            echo ::set-output name=comment::Released version ${{ steps.get-version.outputs.version }} of form_typolink_checkbox
-          else
-            echo ::set-output name=comment::$comment
           fi
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 7.4
+          php-version: '8.2'
           extensions: intl, mbstring, json, zip, curl
           tools: composer:v2
 
@@ -49,4 +35,9 @@ jobs:
         run: composer global require typo3/tailor --prefer-dist --no-progress
 
       - name: Publish to TER
-        run: php ~/.composer/vendor/bin/tailor ter:publish --comment "${{ steps.get-comment.outputs.comment }}" ${{ steps.get-version.outputs.version }}
+        run: |
+          comment=$(git tag -l "$GITHUB_REF_NAME" --format '%(contents)')
+          if [[ -z "${comment// }" ]]; then
+            comment="Released version $GITHUB_REF_NAME"
+          fi
+          php "$(composer global config bin-dir --absolute --quiet)/tailor" ter:publish --comment "$comment" "$GITHUB_REF_NAME"
