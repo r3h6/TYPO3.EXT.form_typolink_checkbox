@@ -8,10 +8,11 @@ jobs:
     name: all tests
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         env:
-          - { PHP: '8.1', TYPO3_VERSION: ^12.4 }
-          - { PHP: '8.2', TYPO3_VERSION: ^12.4 }
+          - { PHP: '8.1', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
+          - { PHP: '8.2', TYPO3_VERSION: ^12.4, COMPOSER_NO_SECURITY_BLOCKING: '1' }
 
     env: ${{ matrix.env }}
 
